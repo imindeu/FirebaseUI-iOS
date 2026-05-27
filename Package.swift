@@ -137,7 +137,22 @@ let package = Package(
     ),
     .target(
       name: "FirebaseEmailAuthUI",
-      dependencies: ["FirebaseAuthUI"],
+      dependencies: [
+        "FirebaseAuthUI",
+        // 4dmotion-ios fork: FirebaseEmailAuthUI's public headers
+        // (FUIPasswordVerificationViewController.h, FUIEmailAuth.h) reference
+        // FIRAuthCredential and FIRActionCodeSettings via `@class` forward
+        // declarations. Those types live in FirebaseAuth's module (they're
+        // Swift `@objc` classes — no .h file to #import). Under CocoaPods the
+        // podspec listed FirebaseAuth so the module path resolved; under SPM
+        // each target's clang module is hermetic and Swift's bridge processor
+        // can't resolve the forward decls without a real module dep. Without
+        // this dep, Swift sees a degraded bridge for the FUIPasswordVerification-
+        // ViewController designated init (and the FUIEmailAuth init) — its
+        // FIRAuthCredential parameter becomes unrepresentable, so overrides and
+        // calls fail to compile in consumers. Adding the missing dep.
+        .product(name: "FirebaseAuth", package: "Firebase"),
+      ],
       path: "FirebaseEmailAuthUI/Sources",
       exclude: ["Info.plist"],
       resources: [
