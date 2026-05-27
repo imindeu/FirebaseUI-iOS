@@ -16,6 +16,12 @@
 
 #import <UIKit/UIKit.h>
 
+// 4dmotion-ios fork: see comment in FirebaseAuthUI/Sources/Public/FirebaseAuthUI/FirebaseAuthUI.h
+// for the rationale. FUIEmailAuth.h and FUIPasswordVerificationViewController.h
+// forward-declare FIRActionCodeSettings / FIRAuthCredential; SPM's hermetic modules
+// won't bridge those without a real module-level dep, so we pull FirebaseAuth in here.
+@import FirebaseAuth;
+
 //! Project version number for FirebaseEmailAuthUI.
 FOUNDATION_EXPORT double FirebaseEmailAuthUIVersionNumber;
 

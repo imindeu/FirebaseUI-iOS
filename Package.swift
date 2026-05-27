@@ -20,7 +20,16 @@ import PackageDescription
 let package = Package(
   name: "FirebaseUI",
   defaultLocalization: "en",
-  platforms: [.iOS(.v17)],
+  // 4dmotion-ios fork: lowered the package-wide minimum from .iOS(.v17) (set by
+  // upstream v15.1.0 for the new SwiftUI products: FirebaseAuthSwiftUI,
+  // FirebaseGoogleSwiftUI, FirebaseFacebookSwiftUI, FirebasePhoneAuthSwiftUI) to
+  // .iOS(.v14) so the UIKit AuthUI products (FirebaseAuthUI, FirebaseEmailAuthUI,
+  // FirebaseFacebookAuthUI, FirebaseGoogleAuthUI, FirebaseOAuthUI), unchanged
+  // since v15.0.0 (iOS 13), can be consumed by projects pinned to iOS 14. The
+  // SwiftUI targets are only compiled when transitively reached — consumers with
+  // iOS < 17 simply must not depend on them. The 4dmotion-ios project consumes
+  // only FirebaseAuthUI + FirebaseEmailAuthUI.
+  platforms: [.iOS(.v14)],
   products: [
     .library(
       name: "FirebaseAnonymousAuthUI",
@@ -138,6 +147,13 @@ let package = Package(
       name: "FirebaseAuthUI",
       dependencies: [
         .product(name: "FirebaseAuth", package: "Firebase"),
+        // 4dmotion-ios fork: upstream FirebaseAuthUI sources reference FIRApp
+        // (defined in FirebaseCore) but the target only declared FirebaseAuth +
+        // GULUserDefaults. Under CocoaPods this worked because the podspec
+        // listed FirebaseCore as an explicit pod dep; under SPM the per-product
+        // framework link step strips transitive symbols and fails with
+        // `Undefined symbols ... _OBJC_CLASS_$_FIRApp`. Adding the missing dep.
+        .product(name: "FirebaseCore", package: "Firebase"),
         .product(name: "GULUserDefaults", package: "GoogleUtilities"),
       ],
       path: "FirebaseAuthUI/Sources",
@@ -153,7 +169,19 @@ let package = Package(
     ),
     .target(
       name: "FirebaseEmailAuthUI",
-      dependencies: ["FirebaseAuthUI"],
+      dependencies: [
+        "FirebaseAuthUI",
+        // 4dmotion-ios fork: upstream FirebaseEmailAuthUI headers
+        // (FUIPasswordVerificationViewController.h) reference FIRAuthCredential
+        // via `@class FIRAuthCredential;` forward declarations without an
+        // accompanying header import. clang accepts forward decls but Swift's
+        // bridge needs to know which module FIRAuthCredential lives in to
+        // surface the init that takes it; under CocoaPods the umbrella made
+        // FirebaseAuth visible transitively, under SPM each target's module is
+        // hermetic. Adding the direct FirebaseAuth dep gives clang the module
+        // information so Swift sees the designated init.
+        .product(name: "FirebaseAuth", package: "Firebase"),
+      ],
       path: "FirebaseEmailAuthUI/Sources",
       exclude: ["Info.plist"],
       resources: [
