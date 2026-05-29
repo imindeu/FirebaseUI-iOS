@@ -16,18 +16,6 @@
 
 #import <UIKit/UIKit.h>
 
-// 4dmotion-ios fork: pull FirebaseAuth into FirebaseEmailAuthUI's clang module
-// so that the `@class FIRAuthCredential;` and `@class FIRActionCodeSettings;`
-// forward declarations in the public FUI*.h headers are fully resolvable when
-// Swift bridges them. Without this, the consumer-side bridge sees those
-// parameter types as opaque and degrades the inits (e.g. drops the
-// FUIPasswordVerificationViewController designated init's email/newCredential
-// parameters from its Swift signature). `@import` is preferable to `#import`
-// because most of FirebaseAuth's public surface is Swift `@objc` classes with
-// no Obj-C header to include directly. Paired with the FirebaseAuth target
-// dep added in Package.swift.
-@import FirebaseAuth;
-
 //! Project version number for FirebaseEmailAuthUI.
 FOUNDATION_EXPORT double FirebaseEmailAuthUIVersionNumber;
 
