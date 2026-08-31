@@ -23,13 +23,15 @@ let package = Package(
   // 4dmotion-ios fork: lowered the package-wide minimum from .iOS(.v17) (set by
   // upstream v15.1.0 for the new SwiftUI products: FirebaseAuthSwiftUI,
   // FirebaseGoogleSwiftUI, FirebaseFacebookSwiftUI, FirebasePhoneAuthSwiftUI) to
-  // .iOS(.v14) so the UIKit AuthUI products (FirebaseAuthUI, FirebaseEmailAuthUI,
+  // .iOS(.v15) so the UIKit AuthUI products (FirebaseAuthUI, FirebaseEmailAuthUI,
   // FirebaseFacebookAuthUI, FirebaseGoogleAuthUI, FirebaseOAuthUI), unchanged
-  // since v15.0.0 (iOS 13), can be consumed by projects pinned to iOS 14. The
+  // since v15.0.0 (iOS 13), can be consumed by projects pinned to iOS 15. iOS 15
+  // is also the floor firebase-ios-sdk 12.x declares, so SPM's build-plan check
+  // (a target's platform floor must cover its product dependencies') passes. The
   // SwiftUI targets are only compiled when transitively reached — consumers with
   // iOS < 17 simply must not depend on them. The 4dmotion-ios project consumes
   // only FirebaseAuthUI + FirebaseEmailAuthUI.
-  platforms: [.iOS(.v14)],
+  platforms: [.iOS(.v15)],
   products: [
     .library(
       name: "FirebaseAnonymousAuthUI",
