@@ -16,17 +16,6 @@
 
 #import <UIKit/UIKit.h>
 
-// 4dmotion-ios fork: pull in FirebaseAuth's Obj-C interface so that types declared
-// via `@class FIRAuth;` / `@class FIRAuthCredential;` / `@class FIRActionCodeSettings;`
-// forward declarations in the FUI*.h headers are fully visible to clang's Swift
-// bridge. Under CocoaPods the umbrella stitching exposed these; under SPM each
-// module is hermetic and the forward decls leave Swift unable to bridge the inits
-// (e.g. FUIPasswordVerificationViewController's designated initializer takes a
-// FIRAuthCredential parameter). `@import` (module-level) is preferable to `#import`
-// because most of FirebaseAuth's public surface is now Swift `@objc` classes that
-// don't have C headers.
-@import FirebaseAuth;
-
 //! Project version number for FirebaseAuthUI.
 FOUNDATION_EXPORT double FirebaseAuthUIVersionNumber;
 
